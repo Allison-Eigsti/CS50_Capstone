@@ -69,6 +69,8 @@ TEMPLATES = [
 
 LOGIN_REDIRECT_URL = '/journal'
 
+LOGOUT_REDIRECT_URL = '/accounts/login'
+
 WSGI_APPLICATION = 'project5.wsgi.application'
 
 
