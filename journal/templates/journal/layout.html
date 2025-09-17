@@ -8,6 +8,20 @@
     <link rel="stylesheet" href="{% static 'journal/styles.css' %}">
 </head>
 <body>
+    <header>
+        <nav class="primary-navigation">
+            <ul aria-label="Primary" role="list" class="nav-list">
+                <li><a href="#">MY LIBRARY</a></li>
+                <div>SEARCH BAR</div>
+                <li><a href="#">NEW ENTRY</a></li>
+                <li><a href="#">{{ user.username }}</a></li>
+                <li><a href="#">COMMUNITY FEED</a></li>
+            </ul>
+        </nav> 
+    </header>
+
+    {% block body %}
+    {% endblock %}
     
 </body>
 </html>
