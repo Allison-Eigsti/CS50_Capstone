@@ -1,0 +1,14 @@
+{% extends 'journal/layout.html' %}
+
+{% block title %}Register User{% endblock %}
+
+{% block body %}
+
+<h2>Register New User</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form }}
+    <button type="submit">Register</button>
+</form>
+
+{% endblock %}
