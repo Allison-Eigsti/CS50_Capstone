@@ -15,10 +15,10 @@
         <nav class="primary-navigation">
             <ul aria-label="Primary" role="list" class="nav-list">
                 {% if user.is_authenticated %}
-                    <li><a href="#">My Library</a></li>
+                    <li><a href="{% url 'index' %}">My Library</a></li>
 
                     <div class="searchbar">Search...</div>
-                    <li><a href="#">New Entry</a></li>
+                    <li><a href="{% url 'new' %}">New Entry</a></li>
                     <li><a href="#">{{ user.username }}</a></li>
                 {% endif %}
 
@@ -36,6 +36,6 @@
 
     {% block body %}
     {% endblock %}
-
+<script src="{% static 'journal/index.js' %}"></script>
 </body>
 </html>
