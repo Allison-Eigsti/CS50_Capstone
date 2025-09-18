@@ -1,6 +1,25 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from .models import Entry
 from django.http import JsonResponse
+from .forms import NewEntry
+
+
+def new_entry(request):
+    if request.method == 'POST':
+        form = NewEntry(request.POST)
+
+        if form.is_valid():
+            entry = form.save(commit=False)
+            entry.user = request.user
+            entry.save()
+            return redirect('index')
+        else:
+            return render(request, 'journal/new.html', {
+                'form': form
+            })
+    return render(request, 'journal/new.html', {
+        'form' : NewEntry()
+    })
 
 
 def index(request):
@@ -24,6 +43,3 @@ def list_entries(request):
 def community(request):
     return render(request, "journal/community.html")
 
-
-def new_entry(request):
-    return render(request, 'journal/new.html')

@@ -1,7 +1,7 @@
 @import url("./reset.css");
 
 :root{
-    --clr-primary-200: rgba(170, 212, 208, 0.711);
+    --clr-primary-200: rgba(170, 212, 208, 0.294);
     --clr-primary-300: rgb(170, 212, 208);
   
     --clr-accent-300: rgb(204, 220, 116);
@@ -157,6 +157,8 @@
   background-color: var(--clr-primary-200);
   cursor: pointer;
 }
+
+
 
 .body-preview {
   color: rgba(25, 11, 4, 0.637);
