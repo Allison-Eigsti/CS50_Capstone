@@ -3,16 +3,18 @@
 {% block title %}Log In{% endblock %}
 
 {% block body %}
-
-<h2>Log In</h2>
+<main class="container centered-column">
+<h1>Log In</h1>
 <form method="post">
     {% csrf_token %}
     {{ form }}
-    <button type="submit">Log In</button>
+    <button class="btn" type="submit">Log In</button>
 </form>
+
 
 <p>Don't have an account?</p>
 <a href="{% url 'register' %}">Register here</a>
 
+</main>
 
 {% endblock %}

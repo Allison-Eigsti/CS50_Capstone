@@ -6,24 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Journal{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'journal/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 <body>
     <header>
         <nav class="primary-navigation">
             <ul aria-label="Primary" role="list" class="nav-list">
                 {% if user.is_authenticated %}
-                    <li><a href="#">MY LIBRARY</a></li>
-                    <div>SEARCH BAR</div>
-                    <li><a href="#">NEW ENTRY</a></li>
+                    <li><a href="#">My Library</a></li>
+
+                    <div class="searchbar">Search...</div>
+                    <li><a href="#">New Entry</a></li>
                     <li><a href="#">{{ user.username }}</a></li>
                 {% endif %}
 
-                    <li><a href="#">COMMUNITY FEED</a></li>
+                    <li><a href="#">Community</a></li>
 
                 {% if user.is_authenticated %}
                     <li><form action="{% url 'logout' %}" method="post">
                         {% csrf_token %}
-                        <button type="submit">LOG OUT</button>
+                        <button class="btn btn-logout" type="submit">Log Out</button>
                     </form></li>
                 {% endif %}
             </ul>
