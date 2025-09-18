@@ -22,7 +22,7 @@
                     <li><a href="#">{{ user.username }}</a></li>
                 {% endif %}
 
-                    <li><a href="#">Community</a></li>
+                    <li id="community"><a href="{% url 'community' %}">Community</a></li>
 
                 {% if user.is_authenticated %}
                     <li><form action="{% url 'logout' %}" method="post">

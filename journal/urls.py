@@ -4,6 +4,7 @@ from . import views
 urlpatterns = [
     path("", views.index, name="index"),
     path("new/", views.new_entry, name="new"),
+    path("community/", views.community, name="community"),
 
     # API Paths
     path("entries/", views.list_entries, name="list_entries")
