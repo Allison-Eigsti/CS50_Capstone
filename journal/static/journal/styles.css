@@ -164,6 +164,14 @@
   color: rgba(25, 11, 4, 0.637);
 }
 
+/* New Entry Form */
+.entry-textarea{
+  width: 100%;
+  resize: vertical;
+  padding: 1em;
+  margin-top: 1em;
+}
+
   /* Buttons */
 
 .btn {

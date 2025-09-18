@@ -5,10 +5,11 @@
 {% block body %}
 
 <h1>New Entry</h1>
-<form action="{% url 'new' %}" method="POST">
-    {% csrf_token %}
-    {{ form }}
-    <button class="btn btn-submit">Save Entry</button>
-</form>
-
+<article class="container">
+    <form class="form" action="{% url 'new' %}" method="POST">
+        {% csrf_token %}
+        {{ form }}
+        <button class="btn btn-submit">Save Entry</button>
+    </form>
+</article>
 {% endblock %}

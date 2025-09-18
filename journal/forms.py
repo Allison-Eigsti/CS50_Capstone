@@ -6,6 +6,7 @@ class NewEntry(forms.ModelForm):
         required=True,
         label = '',
         widget=forms.Textarea(attrs={
+            'class': 'entry-textarea',
             'placeholder': 'Begin writing here...'
         })
     )
