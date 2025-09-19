@@ -23,14 +23,13 @@ function load_entries(container, feedType) {
             const element = document.createElement('section');
             element.className = 'entry-container';
             element.dataset.id = entry.id;
-
-            const updatedDate = new Date(entry.updated_at).toLocaleString();
-            const createdDate = new Date(entry.created_at).toLocaleString();
+            const authorInfo = feedType === 'community' ? `Author: ${entry.user}` : '';
 
             element.innerHTML = 
             `<h3>${entry.title}</h3>
+            <p>${authorInfo}</p>
             <p class="body-preview">${entry.body.slice(0, 200)}${entry.body.length > 200 ? '...' : ''}</p>
-            <p>${new Date(entry.updated_at) > new Date(entry.created_at) ? `Last edited: ${updatedDate}` : `Published: ${createdDate}`}</p>`;
+            <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>`;
 
             container.appendChild(element);
         });
