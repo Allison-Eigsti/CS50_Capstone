@@ -40,6 +40,17 @@ def list_entries(request):
         "entries": [entry.serialize() for entry in entries]
     })
 
+def load_entry(request, entry_id):
+    entry = Entry.objects.get(pk=entry_id)
+
+    if request.user.is_authenticated:
+        return JsonResponse({
+            "entry": entry.serialize()
+        })
+    else:
+        return JsonResponse({"error": "You must be logged in to full entries."})
+
+
 def community(request):
     return render(request, "journal/community.html")
 

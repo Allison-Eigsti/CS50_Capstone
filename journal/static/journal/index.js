@@ -22,6 +22,7 @@ function load_entries(container, feedType) {
         data.entries.forEach(entry => {
             const element = document.createElement('section');
             element.className = 'entry-container';
+            element.dataset.id = entry.id;
 
             const updatedDate = new Date(entry.updated_at).toLocaleString();
             const createdDate = new Date(entry.created_at).toLocaleString();
@@ -33,5 +34,34 @@ function load_entries(container, feedType) {
 
             container.appendChild(element);
         });
-    })
+    });
 }
+
+document.addEventListener('click', e => {
+    const entryElement = e.target.closest('.entry-container');
+    if (entryElement) {
+        const allView = document.querySelector('.all-view');        
+        const entryView = document.querySelector('.entry-view');
+
+        allView.style.display = 'none';
+        entryView.style.display = 'block';
+
+        const entryId = entryElement.dataset.id
+
+        fetch(`/journal/entry/${entryId}`)
+        .then(response => response.json())
+        .then(data => {
+            const entry = data.entry;
+            document.querySelector('.entry-view').innerHTML = 
+            `<h1>${entry.title}</h1>
+            <p>${entry.body}</p>
+            <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
+            <button class='btn' id='btn-back'>Back to Entries List</button>`;
+
+            document.querySelector('#btn-back').addEventListener('click', () => {
+                if (entryView) entryView.style.display = 'none';
+                if (allView) allView.style.display = 'block';
+            })
+        });
+    }
+});

@@ -7,5 +7,6 @@ urlpatterns = [
     path("community/", views.community, name="community"),
 
     # API Paths
-    path("entries/", views.list_entries, name="list_entries")
+    path("entries/", views.list_entries, name="list_entries"),
+    path("entry/<int:entry_id>", views.load_entry, name="entry")
 ]
