@@ -2,6 +2,9 @@ from django.shortcuts import render, redirect
 from .models import Entry
 from django.http import JsonResponse
 from .forms import NewEntry
+import json
+from django.views.decorators.csrf import csrf_exempt
+
 
 
 def new_entry(request):
@@ -54,4 +57,39 @@ def load_entry(request, entry_id):
 
 def community(request):
     return render(request, "journal/community.html")
+
+@csrf_exempt
+def edit(request, entry_id):
+    try:
+        if request.method != 'PUT':
+            return JsonResponse({"success": False, "error": "PUT request required"}, status=400)
+    
+        entry = Entry.objects.get(pk=entry_id)
+
+
+        if entry.user != request.user:
+            return JsonResponse({"success": False, "error": "You can only edit your own posts."}, status=403)
+
+        data = json.loads(request.body.decode('utf-8'))    
+        entry.title = data.get('title', entry.title).strip()
+        entry.body = data.get('body', entry.body).strip()
+        entry.public = data.get('public', entry.public)
+        entry.pinned = data.get('pinned', entry.pinned)
+
+        entry.save()
+
+        return JsonResponse({"success": True, 
+                            "entry": {
+                                "id": entry.id,
+                                "title": entry.title,
+                                "body": entry.body,
+                                "public": entry.public,
+                                "pinned": entry.pinned,
+                                "created_at": entry.created_at.strftime("%b %d %Y, %I:%M %p"),
+                                "updated_at": entry.updated_at.strftime("%b %d %Y, %I:%M %p"),
+                                "is_owner": True
+                            }
+                        })
+    except Exception as e:
+        return JsonResponse({"success": False, "error": str(e)}, status=500)
 

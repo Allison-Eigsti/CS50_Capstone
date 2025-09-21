@@ -8,5 +8,6 @@ urlpatterns = [
 
     # API Paths
     path("entries/", views.list_entries, name="list_entries"),
-    path("entry/<int:entry_id>", views.load_entry, name="entry")
+    path("entry/<int:entry_id>", views.load_entry, name="entry"),
+    path("edit/<int:entry_id>", views.edit, name="edit")
 ]

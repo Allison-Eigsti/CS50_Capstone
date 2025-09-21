@@ -1,4 +1,5 @@
-let currentFeed = 'personal'
+let currentFeed = 'personal';
+let currentEntry = null;
 
 document.addEventListener('DOMContentLoaded', function() {
     const personalFeed = document.querySelector('#my-feed');
@@ -6,6 +7,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const communityFeed = document.querySelector('#community-feed');
     if (communityFeed) load_entries(communityFeed, 'community');
+
+    // Ensure back buttons work throughout app
+    document.querySelector('.entry-view').addEventListener('click', (e) => {
+        if (e.target.id === 'btn-back') {
+            document.querySelector('.entry-view').style.display = 'none';
+            document.querySelector('.all-view').style.display = 'block';
+        }
+    });
 });
 
 function load_entries(container, feedType) {
@@ -24,7 +33,7 @@ function load_entries(container, feedType) {
             element.className = 'entry-container';
             element.dataset.id = entry.id;
             const authorInfo = feedType === 'community' ? `<p>Author: ${entry.user}</p>
-            ${entry.is_owner ? `<button class='btn' id='btn-edit'>Edit</button>` : ''}` : '';
+            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}` : '';
 
             element.innerHTML = 
             `<h3>${entry.title}</h3>
@@ -34,11 +43,13 @@ function load_entries(container, feedType) {
 
             container.appendChild(element);
 
-            const editBtn = element.querySelector('#btn-edit');
-            editBtn.addEventListener('click', () => edit_entry(entry.id));
+            const editBtn = element.querySelector('.btn-edit');
+             if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
         });
     });
 }
+
+// Open entry view
 
 document.addEventListener('click', e => {
     const entryElement = e.target.closest('.entry-container');
@@ -57,9 +68,9 @@ document.addEventListener('click', e => {
             const entry = data.entry;
             document.querySelector('.entry-view').innerHTML = 
             `<h1>${entry.title}</h1>
-            <p>${entry.body}</p>
+            <p class='entry-body'>${entry.body}</p>
             <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
-            ${entry.is_owner ? `<button class='btn' id='btn-edit'>Edit</button>` : ''}
+            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}
             <button class='btn' id='btn-back'>Back to Entries List</button>`;
 
             document.querySelector('#btn-back').addEventListener('click', () => {
@@ -67,13 +78,129 @@ document.addEventListener('click', e => {
                 if (allView) allView.style.display = 'block';
             });
 
-            const editBtn = element.querySelector('#btn-edit');
-            editBtn.addEventListener('click', () => edit_entry(entry.id));
+            const editBtn = entryView.querySelector('.btn-edit');
+            if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
+        });
+    }
+});
+
+////// working
+function editEntry(entryId) {
+    const entryView = document.querySelector('.entry-view');
+
+    if (!entryView.dataset.entryId || entryView.dataset.entryId !== entryId.toString()) {
+        fetch(`/journal/entry/${entryId}`)
+        .then (response => response.json())
+        .then (data => {
+            currentEntry = data.entry
+            showEditForm(currentEntry);
+        });
+    } else {
+        currentEntry = {
+            id: entryView.dataset.entryId,
+            title: entryView.querySelector('h1').textContent,
+            body: entryView.querySelector('.entry-body').textContent,
+            public: entryView.dataset.public === 'true',
+            pinned: entryView.dataset.pinned === 'true'
+        }
+        showEditForm(currentEntry);
+    };
+}
+
+function showEditForm(entry) {
+    const entryView = document.querySelector('.entry-view');
+
+    entryView.dataset.entryId = entry.id;
+    entryView.dataset.public = entry.public;
+    entryView.dataset.pinned = entry.pinned;
+
+    entryView.innerHTML = `<form id='edit-form'>
+                                <input type='text' name='title' value='${entry.title}'>
+                                <label>
+                                    <input type='checkbox' name='public' ${entry.public ? 'checked' : ''}> Public
+                                </label>
+                                <label>
+                                    <input type='checkbox' name='pinned' ${entry.pinned ? 'checked' : ''}> Pinned
+                                </label>
+                                <textarea name='body'>${entry.body}</textarea>
+                                <button type='submit' class='btn'>Save</button>
+                                <button type='button' class='btn' id='cancel-edit'>Cancel</button>
+                                </form>`;
+    document.querySelector('#cancel-edit').addEventListener('click', () => {
+        renderEntryView(currentEntry);
+    });
+}
+
+document.addEventListener('submit', (e) => {
+    if (e.target.matches('#edit-form')) {
+        e.preventDefault();
+        console.log("Submitting edit form", currentEntry);
+        const formData = new FormData(e.target);
+
+        if (!currentEntry || !currentEntry.id) {
+            console.error("No current entry ID set!");
+            return;
+        }
+        
+        fetch(`/journal/edit/${currentEntry.id}`, {
+            method: 'PUT',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken'),
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                title: formData.get('title'),
+                body: formData.get('body'),
+                public: formData.get('public') === 'on',
+                pinned: formData.get('pinned') === 'on'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentEntry = data.entry;
+                renderEntryView(currentEntry);
+            } else {
+                alert(data.error);
+            }
         });
     }
 });
 
 
-function edit_entry(entry_id) {
+function renderEntryView(entry) {
+    const entryView = document.querySelector('.entry-view');
+
+    entryView.dataset.entryId = entry.id;
+    entryView.dataset.public = entry.public;
+    entryView.dataset.pinned = entry.pinned;
+    currentEntry = entry;
+
+    entryView.innerHTML = `<h1>${entry.title}</h1>
+    <p class='entry-body'>${entry.body}</p>
+    <p>${entry.updated_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
+    ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}
+    <button class='btn' id='btn-back'>Back to Entries List</button>`;
+
+    const editBtn = entryView.querySelector('.btn-edit');
+    if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
 
 }
+
+// Helper functions
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.slice(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
