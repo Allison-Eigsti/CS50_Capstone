@@ -92,4 +92,21 @@ def edit(request, entry_id):
                         })
     except Exception as e:
         return JsonResponse({"success": False, "error": str(e)}, status=500)
+    
 
+@csrf_exempt
+def delete(request, entry_id):
+    if request.method != "DELETE":
+        return JsonResponse({"success": False, "error": "DELETE request required."}, status=400)
+    
+
+    try:
+        entry = Entry.objects.get(pk=entry_id)
+    except Entry.DoesNotExist:
+        return JsonResponse({"success": False, "error": "Entry does not exist."}, status=404)
+    
+    if entry.user != request.user:
+        return JsonResponse({"success": False, "error": "Entry does not belong to current user."}, status=403)
+    
+    entry.delete()
+    return JsonResponse({"success": True})

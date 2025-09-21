@@ -34,7 +34,8 @@ function load_entries(container, feedType) {
             element.className = 'entry-container';
             element.dataset.id = entry.id;
             const authorInfo = feedType === 'community' ? `<p>Author: ${entry.user}</p>
-            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}` : '';
+            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
+                                <button class='btn btn-delete'>Delete</button>` : ''}` : '';
 
             element.innerHTML = 
             `<h3>${entry.title}</h3>
@@ -47,6 +48,10 @@ function load_entries(container, feedType) {
             // Add event listener to feed view edit btn
             const editBtn = element.querySelector('.btn-edit');
              if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
+
+             // Add event listener to feed view delete btn
+            const deleteBtn = element.querySelector('.btn-delete');
+            if (deleteBtn) deleteBtn.addEventListener('click', () => deleteEntry(entry.id));
         });
     });
 }
@@ -72,12 +77,17 @@ document.addEventListener('click', e => {
             `<h1>${entry.title}</h1>
             <p class='entry-body'>${entry.body}</p>
             <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
-            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}
+            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
+                <button class='btn btn-delete'>Delete</button>` : ''}
             <button class='btn' id='btn-back'>Back to Entries List</button>`;
 
             // Add event handler to entry view edit btn
             const editBtn = entryView.querySelector('.btn-edit');
             if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
+
+             // Add event listener to feed view delete btn
+             const deleteBtn = entryView.querySelector('.btn-delete');
+             if (deleteBtn) deleteBtn.addEventListener('click', () => deleteEntry(entry.id));
         });
     }
 });
@@ -116,18 +126,19 @@ function showEditForm(entry) {
     entryView.dataset.public = entry.public;
     entryView.dataset.pinned = entry.pinned;
 
-    entryView.innerHTML = `<form class="edit-form container" id='edit-form'>
-                                <input class='title' type='text' name='title' value='${entry.title}'>
-                                <label>
-                                    <input type='checkbox' name='public' ${entry.public ? 'checked' : ''}> Public
-                                </label>
-                                <label>
-                                    <input type='checkbox' name='pinned' ${entry.pinned ? 'checked' : ''}> Pinned
-                                </label>
-                                <textarea class='entry-textarea' name='body'>${entry.body}</textarea>
-                                <button type='submit' class='btn'>Save</button>
-                                <button type='button' class='btn' id='cancel-edit'>Cancel</button>
-                                </form>`;
+    entryView.innerHTML = 
+    `<form class="edit-form container" id='edit-form'>
+        <input class='title' type='text' name='title' value='${entry.title}'>
+        <label>
+            <input type='checkbox' name='public' ${entry.public ? 'checked' : ''}> Public
+        </label>
+        <label>
+            <input type='checkbox' name='pinned' ${entry.pinned ? 'checked' : ''}> Pinned
+        </label>
+        <textarea class='entry-textarea' name='body'>${entry.body}</textarea>
+        <button type='submit' class='btn'>Save</button>
+        <button type='button' class='btn' id='cancel-edit'>Cancel</button>
+        </form>`;
     document.querySelector('#cancel-edit').addEventListener('click', () => {
         renderEntryView(currentEntry);
     });
@@ -191,7 +202,7 @@ function renderEntryView(entry) {
 }
 
 
-// Helper functions
+// Helper Functions
 
 function getCookie(name) {
     let cookieValue = null;
@@ -208,3 +219,26 @@ function getCookie(name) {
     return cookieValue;
 }
 
+function deleteEntry(entryId) {
+    if (!confirm("Are you sure you want to delete this entry?")) return;
+
+    fetch(`/journal/delete/${entryId}`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then (response => response.json())
+    .then (data => {
+        if (data.success) {
+            alert("Entry successfully deleted.")
+
+            document.querySelector('.entry-view').style.display = 'none';
+            document.querySelector('.all-view').style.display = 'block';
+            const personalFeed = document.querySelector('#my-feed');
+            if (personalFeed) load_entries(personalFeed, 'personal');
+        } else {
+            alert(data.error);
+        }
+    });
+}
