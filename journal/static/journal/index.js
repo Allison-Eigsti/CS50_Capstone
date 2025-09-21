@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
+// Displays list of entries on personal and community feeds
 function load_entries(container, feedType) {
     container.innerHTML = '';
 
@@ -43,6 +44,7 @@ function load_entries(container, feedType) {
 
             container.appendChild(element);
 
+            // Add event listener to feed view edit btn
             const editBtn = element.querySelector('.btn-edit');
              if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
         });
@@ -73,21 +75,18 @@ document.addEventListener('click', e => {
             ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}
             <button class='btn' id='btn-back'>Back to Entries List</button>`;
 
-            document.querySelector('#btn-back').addEventListener('click', () => {
-                if (entryView) entryView.style.display = 'none';
-                if (allView) allView.style.display = 'block';
-            });
-
+            // Add event handler to entry view edit btn
             const editBtn = entryView.querySelector('.btn-edit');
             if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
         });
     }
 });
 
-////// working
+// Retrieve Pre-edited Entry Data (depending on which type of edit button was clicked on: feed-view or entry-view)
 function editEntry(entryId) {
     const entryView = document.querySelector('.entry-view');
 
+    //If edit button was clicked on feed (entry preview), then load that entry with pre-edited content
     if (!entryView.dataset.entryId || entryView.dataset.entryId !== entryId.toString()) {
         fetch(`/journal/entry/${entryId}`)
         .then (response => response.json())
@@ -95,6 +94,8 @@ function editEntry(entryId) {
             currentEntry = data.entry
             showEditForm(currentEntry);
         });
+
+        //If edit button was clicked on in entry view, use currently populated info. for showEditForm function
     } else {
         currentEntry = {
             id: entryView.dataset.entryId,
@@ -107,6 +108,7 @@ function editEntry(entryId) {
     };
 }
 
+// Display Pre-edited Data in Edit Form
 function showEditForm(entry) {
     const entryView = document.querySelector('.entry-view');
 
@@ -114,15 +116,15 @@ function showEditForm(entry) {
     entryView.dataset.public = entry.public;
     entryView.dataset.pinned = entry.pinned;
 
-    entryView.innerHTML = `<form id='edit-form'>
-                                <input type='text' name='title' value='${entry.title}'>
+    entryView.innerHTML = `<form class="edit-form container" id='edit-form'>
+                                <input class='title' type='text' name='title' value='${entry.title}'>
                                 <label>
                                     <input type='checkbox' name='public' ${entry.public ? 'checked' : ''}> Public
                                 </label>
                                 <label>
                                     <input type='checkbox' name='pinned' ${entry.pinned ? 'checked' : ''}> Pinned
                                 </label>
-                                <textarea name='body'>${entry.body}</textarea>
+                                <textarea class='entry-textarea' name='body'>${entry.body}</textarea>
                                 <button type='submit' class='btn'>Save</button>
                                 <button type='button' class='btn' id='cancel-edit'>Cancel</button>
                                 </form>`;
@@ -131,6 +133,7 @@ function showEditForm(entry) {
     });
 }
 
+// Make PUT request on submit of Edit Form
 document.addEventListener('submit', (e) => {
     if (e.target.matches('#edit-form')) {
         e.preventDefault();
@@ -167,7 +170,7 @@ document.addEventListener('submit', (e) => {
     }
 });
 
-
+// If PUT Request Successful, Display Updated Entry
 function renderEntryView(entry) {
     const entryView = document.querySelector('.entry-view');
 
@@ -186,6 +189,7 @@ function renderEntryView(entry) {
     if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
 
 }
+
 
 // Helper functions
 
