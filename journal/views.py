@@ -37,18 +37,19 @@ def list_entries(request):
     entries = entries.order_by('-updated_at', '-created_at')
 
     return JsonResponse({
-        "entries": [entry.serialize() for entry in entries]
+        "entries": [entry.serialize(user=request.user) for entry in entries]
     })
 
 def load_entry(request, entry_id):
-    entry = Entry.objects.get(pk=entry_id)
-
-    if request.user.is_authenticated:
-        return JsonResponse({
-            "entry": entry.serialize()
-        })
-    else:
-        return JsonResponse({"error": "You must be logged in to full entries."})
+    try:
+        entry = Entry.objects.get(pk=entry_id)
+    except Entry.DoesNotExist:
+        return JsonResponse({"error:" "Entry not found."}, status=404)
+    
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "You must be logged in to view entries."}, status=403)
+    
+    return JsonResponse({"entry": entry.serialize(user=request.user)})
 
 
 def community(request):

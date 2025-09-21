@@ -23,11 +23,12 @@ function load_entries(container, feedType) {
             const element = document.createElement('section');
             element.className = 'entry-container';
             element.dataset.id = entry.id;
-            const authorInfo = feedType === 'community' ? `Author: ${entry.user}` : '';
+            const authorInfo = feedType === 'community' ? `<p>Author: ${entry.user}</p>
+            ${entry.is_owner ? `<button class='btn id='btn-edit'>Edit</button>` : ''}` : '';
 
             element.innerHTML = 
             `<h3>${entry.title}</h3>
-            <p>${authorInfo}</p>
+            <div>${authorInfo}</div>
             <p class="body-preview">${entry.body.slice(0, 200)}${entry.body.length > 200 ? '...' : ''}</p>
             <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>`;
 
@@ -55,6 +56,7 @@ document.addEventListener('click', e => {
             `<h1>${entry.title}</h1>
             <p>${entry.body}</p>
             <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
+            ${entry.is_owner ? `<button class='btn id='btn-edit'>Edit</button>` : ''}
             <button class='btn' id='btn-back'>Back to Entries List</button>`;
 
             document.querySelector('#btn-back').addEventListener('click', () => {
