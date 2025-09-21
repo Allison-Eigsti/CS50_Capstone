@@ -30,7 +30,49 @@ class Entry(models.Model):
     
 
 
-# class UserProfile(models.Model):
-#     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-#     bio = models.TextField(blank=True)
-#     # any other extra fields
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    bio = models.TextField(blank=True)
+    image = models.ImageField(
+        upload_to='images/', 
+        blank=True)
+    
+    def __str__(self):
+        return f"{self.user.username}'s profile"
+    
+    def serialize_profile(profile, viewer=None):
+        user = profile.user
+        pinned_entries = Entry.objects.filter(user=user, pinned=True).order_by('-updated_at')
+
+        is_following = False
+        if viewer and viewer.is_authenticated:
+            is_following = Follow.objects.filter(follower=viewer, following=user).exists()
+        
+        return {
+            "user_id": user.id,
+            "username": user.username,
+            "full_name": f"{user.first_name} {user.last_name}".strip(),
+            "bio": profile.bio,
+            "image_url": profile.image.url if profile.image else None,
+            "followers_count": Follow.objects.filter(following=user).count(),
+            "following_count": Follow.objects.filter(follower=user).count(),
+            "is_following": is_following,
+            "pinned_entries": [entry.serialize(user=viewer) for entry in pinned_entries]
+        }
+
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="following_set")
+    following = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="followers_set"
+    )
+    class Meta:
+         unique_together = ('follower', 'following')   
+
+    def __str__(self):
+        return f"{self.follower} is following {self.following}"

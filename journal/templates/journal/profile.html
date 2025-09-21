@@ -1,9 +1,46 @@
 {% extends 'journal/layout.html' %}
 
-{% block title %}Profile{% endblock %}
+{% block title %}{{ profile_user.username }}'s Profile{% endblock %}
 
 {% block body %}
+<main class="container">
+    <header>
+        <img 
+        {% if profile.image %}
+            src="{{ profile.image.url }}"
+        {% else %}
+            src="/media/images/default.png" 
+        {% endif %}
+        alt="Profile Image" class="profile-img">
+        <h1>{{ profile_user.first_name }} {{ profile_user.last_name }}</h1>
+        <h2>{{ profile_user.username }}</h2>
+        <p>Followers: <span id="followers-count">{{ followers_count }}</span>| Following: <span id="following_count">{{ following_count }}</span></p>
+        {% if request.user != profile_user %}
+        <button class="btn btn-follow">
+            {% if is_following %}
+            Unfollow
+            {% else %}
+            Follow
+            {% endif %}
+        </button>
+        {% endif %}
+        <p>{{ profile.bio }}</p>
+    </header>
 
-<h1>X Profile</h1>
+    <article class="pinned-entries">
+        {% if pinned_entries %}
+            {% for entry in pinned_entries %}
+            <div class="pinned-entry" data-id="{{ entry.id }}">
+                <h3>{{ entry.title }}</h3>
+                <p>{{ entry.body|truncatechars:200 }}</p>
+                <p>{{ entry.updated_at|date:"M d Y, h:i A" }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+        <p>No pinned entries.</p>
+       {% endif %}
+    </article>
+
+</main>
 
 {% endblock %}

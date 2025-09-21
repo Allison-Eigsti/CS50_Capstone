@@ -1,12 +1,19 @@
-from django.shortcuts import render, redirect
-from .models import Entry
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Entry, Profile, Follow
 from django.http import JsonResponse
 from .forms import NewEntry
 import json
 from django.views.decorators.csrf import csrf_exempt
 from django.core.paginator import Paginator
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.contrib.auth.models import User
 
-
+@receiver(post_save, sender=User)
+def create_or_update_user_profile(sender, instance, created, **kwargs):
+    if created:
+        Profile.objects.create(user=instance)
+    instance.profile.save()
 
 def new_entry(request):
     if request.method == 'POST':
@@ -121,3 +128,52 @@ def delete(request, entry_id):
     
     entry.delete()
     return JsonResponse({"success": True})
+
+
+def profile(request, user_id):
+    profile_user = get_object_or_404(User, id=user_id)
+    profile = get_object_or_404(Profile, user=profile_user)
+
+    pinned_entries = Entry.objects.filter(user=profile_user, pinned=True).order_by('-updated_at')
+
+    is_following = False
+    if request.user.is_authenticated:
+        is_following = Follow.objects.filter(follower=request.user, following=profile_user).exists()
+
+    followers_count = profile_user.followers_set.count()
+    following_count = profile_user.following_set.count()
+
+    return render(request, "journal/profile.html", {
+        "profile_user": profile_user,
+        "profile": profile,
+        "pinned_entries": pinned_entries,
+        "is_following": is_following,
+        "followers_count": followers_count,
+        "following_count": following_count
+    })
+
+@csrf_exempt
+def toggle_follow(request, user_id):
+    if not request.user.is_authenticated:
+        return JsonResponse({"success": False, "error": "You must be logged in."})
+    
+    target_user = get_object_or_404(User, id=user_id)
+
+    if request.user == target_user:
+        return JsonResponse({"success": False, "error": "You cannot follow yourself."})
+    
+    follow_obj = Follow.objects.filter(follower=request.user, following=target_user).first()
+    if follow_obj:
+        follow_obj.delete()
+        is_following = False
+    else:
+        Follow.objects.create(follower=request.user, following=target_user)
+        is_following = True
+
+    followers_count = target_user.followers_set.count()
+
+    return JsonResponse({
+        "success": True,
+        "is_following": is_following,
+        "followers_count": followers_count
+    })

@@ -19,7 +19,7 @@
 
                     <div class="searchbar">Search...</div>
                     <li><a href="{% url 'new' %}">New Entry</a></li>
-                    <li><a href="#">{{ user.username }}</a></li>
+                    <li><a href="{% url 'profile' user.id %}">{{ user.username }}</a></li>
                 {% endif %}
 
                     <li id="community"><a href="{% url 'community' %}">Community</a></li>
