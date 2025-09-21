@@ -18,10 +18,12 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // Displays list of entries on personal and community feeds
-function load_entries(container, feedType) {
+function load_entries(container, feedType, page = 1) {
     container.innerHTML = '';
+    const paginationContainer = document.querySelector(`#${container.id}-pagination`);
+    paginationContainer.innerHTML = '';
 
-    fetch(`/journal/entries?feed=${feedType}`)
+    fetch(`/journal/entries?feed=${feedType}&page=${page}`)
     .then(response => response.json())
     .then(data => {
         if (!data.entries || data.entries.length === 0) {
@@ -53,6 +55,29 @@ function load_entries(container, feedType) {
             const deleteBtn = element.querySelector('.btn-delete');
             if (deleteBtn) deleteBtn.addEventListener('click', () => deleteEntry(entry.id));
         });
+
+        // Pagination controls
+        if (data.total_pages > 1) {
+            if (data.has_previous) {
+                const prevBtn = document.createElement('button');
+            prevBtn.innerText = 'Previous';
+            prevBtn.className = 'btn btn-prev';
+            prevBtn.addEventListener('click', () => load_entries(container, feedType, data.page_number - 1));
+            paginationContainer.appendChild(prevBtn);
+            }
+        }
+
+        const pageInfo = document.createElement('span');
+        pageInfo.innerText = ` Page ${data.page_number} of ${data.total_pages} `
+        paginationContainer.appendChild(pageInfo);
+
+        if (data.has_next) {
+            const nextBtn = document.createElement('button');
+            nextBtn.innerText ='Next';
+            nextBtn.className = 'btn btn-next';
+            nextBtn.addEventListener('click', () => load_entries(container, feedType, data.page_number + 1));
+            paginationContainer.appendChild(nextBtn);
+        }
     });
 }
 

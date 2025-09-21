@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from .forms import NewEntry
 import json
 from django.views.decorators.csrf import csrf_exempt
+from django.core.paginator import Paginator
 
 
 
@@ -30,6 +31,7 @@ def index(request):
 
 def list_entries(request):
     feed = request.GET.get('feed', 'personal')
+    page_number = request.GET.get('page', 1)
 
     if feed == 'community':
         entries = Entry.objects.filter(public=True)
@@ -39,8 +41,17 @@ def list_entries(request):
 
     entries = entries.order_by('-updated_at', '-created_at')
 
+    # Paginaton
+
+    paginator = Paginator(entries, 10)
+    page_obj = paginator.get_page(page_number)
+
     return JsonResponse({
-        "entries": [entry.serialize(user=request.user) for entry in entries]
+        "entries": [entry.serialize(user=request.user) for entry in page_obj],
+        "has_next": page_obj.has_next(),
+        "has_previous": page_obj.has_previous(),
+        "page_number": page_obj.number,
+        "total_pages": paginator.num_pages,
     })
 
 def load_entry(request, entry_id):
