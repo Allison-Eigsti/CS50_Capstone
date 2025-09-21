@@ -16,13 +16,7 @@
         <h2>{{ profile_user.username }}</h2>
         <p>Followers: <span id="followers-count">{{ followers_count }}</span>| Following: <span id="following_count">{{ following_count }}</span></p>
         {% if request.user != profile_user %}
-        <button class="btn btn-follow">
-            {% if is_following %}
-            Unfollow
-            {% else %}
-            Follow
-            {% endif %}
-        </button>
+        <button class="btn btn-follow" id="follow-btn" data-user-id="{{ profile_user.id }}">Follow</button>
         {% endif %}
         <p>{{ profile.bio }}</p>
     </header>

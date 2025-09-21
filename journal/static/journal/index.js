@@ -9,12 +9,41 @@ document.addEventListener('DOMContentLoaded', function() {
     if (communityFeed) load_entries(communityFeed, 'community');
 
     // Ensure back buttons work throughout app
-    document.querySelector('.entry-view').addEventListener('click', (e) => {
-        if (e.target.id === 'btn-back') {
-            document.querySelector('.entry-view').style.display = 'none';
-            document.querySelector('.all-view').style.display = 'block';
-        }
-    });
+    const entryView = document.querySelector('.entry-view');
+    if (entryView) {
+        document.querySelector('.entry-view').addEventListener('click', (e) => {
+            if (e.target.id === 'btn-back') {
+                entryView.style.display ='none';
+                const allView = document.querySelector('.all-view');
+                if (allView) allView.style.display = 'block';
+            }
+        });
+    }
+
+    // Toggle Follw Status on Profile Page
+    const followBtn = document.querySelector('#follow-btn');
+    if (followBtn) {
+        followBtn.addEventListener('click', () => {
+            const userId = window.location.pathname.split('/')[3];
+            fetch(`/journal/profile/${userId}/follow-toggle/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    followBtn.textContent = data.is_following ? 'Unfollow' : 'Follow';
+                    const followersCountBtn = document.querySelector('#followers-count'); 
+                    if (followersCountBtn) followersCountBtn.textContent = data.followers_count;
+                } else {
+                    alert(data.error);
+                }
+            });
+        });
+    }
 });
 
 // Displays list of entries on personal and community feeds
@@ -35,7 +64,7 @@ function load_entries(container, feedType, page = 1) {
             const element = document.createElement('section');
             element.className = 'entry-container';
             element.dataset.id = entry.id;
-            const authorInfo = feedType === 'community' ? `<p>Author: ${entry.user}</p>
+            const authorInfo = feedType === 'community' ? `<a href="/journal/profile/${entry.user_id}">Author: ${entry.user}</a>
             ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
                                 <button class='btn btn-delete'>Delete</button>` : ''}` : '';
 
