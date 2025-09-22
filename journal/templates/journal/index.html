@@ -13,11 +13,10 @@ Login Unsuccessful
 {% if user.is_authenticated %}
 <div class="all-view">
     <h1>My Entries</h1>
-    <p>Logged in as {{ user.username }}</p>
 
     <article class="container" id="my-feed">
     </article>
-    <div class="container "id="my-feed-pagination"></div>
+    <div class="container pagination-wrapper" id="my-feed-pagination"></div>
 </div>
 
 <div class="container entry-view">
