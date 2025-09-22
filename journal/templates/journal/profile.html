@@ -4,6 +4,7 @@
 
 {% block body %}
 <main class="container">
+    <div class="all-view">
     <header class="profile-header">
         <img 
         {% if profile.image %}
@@ -28,7 +29,7 @@
         <div class="carousel container">
                 <ul class="carousel-track">
                     {% for entry in pinned_entries %}
-                    <li class="carousel-item" data-id="{{ entry.id }}">
+                    <li class="carousel-item entry-container" data-id="{{ entry.id }}">
                         <h3>{{ entry.title }}</h3>
                         <p class="carousel-body">{{ entry.body|truncatechars:200 }}</p>
                         <p>{{ entry.updated_at|date:"M d Y, h:i A" }}</p>
@@ -42,7 +43,9 @@
         <p>No pinned entries.</p>
        {% endif %}
     </article>
+    </div>
 
+    <div class="entry-view" style="display:none"></div>
 </main>
 
 {% endblock %}

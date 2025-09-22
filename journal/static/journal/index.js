@@ -137,8 +137,8 @@ document.addEventListener('click', e => {
         const allView = document.querySelector('.all-view');        
         const entryView = document.querySelector('.entry-view');
 
-        allView.style.display = 'none';
-        entryView.style.display = 'block';
+        if (allView) allView.style.display = 'none';
+        if (entryView) entryView.style.display = 'block';
 
         const entryId = entryElement.dataset.id
 
@@ -146,21 +146,24 @@ document.addEventListener('click', e => {
         .then(response => response.json())
         .then(data => {
             const entry = data.entry;
-            document.querySelector('.entry-view').innerHTML = 
-            `<h1>${entry.title}</h1>
-            <p class='entry-body'>${entry.body}</p>
-            <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
-            ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
-                <button class='btn btn-delete'>Delete</button>` : ''}
-            <button class='btn' id='btn-back'>Back to Entries List</button>`;
 
-            // Add event handler to entry view edit btn
-            const editBtn = entryView.querySelector('.btn-edit');
-            if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
-
-             // Add event listener to feed view delete btn
-             const deleteBtn = entryView.querySelector('.btn-delete');
-             if (deleteBtn) deleteBtn.addEventListener('click', () => deleteEntry(entry.id));
+            if (entryView) {
+                entryView.innerHTML = 
+                `<h1>${entry.title}</h1>
+                <p class='entry-body'>${entry.body}</p>
+                <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
+                ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
+                    <button class='btn btn-delete'>Delete</button>` : ''}
+                <button class='btn' id='btn-back'>Back to Previous Page</button>`;
+    
+                // Add event handler to entry view edit btn
+                const editBtn = entryView.querySelector('.btn-edit');
+                if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
+    
+                 // Add event listener to feed view delete btn
+                 const deleteBtn = entryView.querySelector('.btn-delete');
+                 if (deleteBtn) deleteBtn.addEventListener('click', () => deleteEntry(entry.id));
+            }
         });
     }
 });
@@ -267,7 +270,7 @@ function renderEntryView(entry) {
     <p class='entry-body'>${entry.body}</p>
     <p>${entry.updated_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
     ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>` : ''}
-    <button class='btn' id='btn-back'>Back to Entries List</button>`;
+    <button class='btn' id='btn-back'>Back to Previous Page</button>`;
 
     const editBtn = entryView.querySelector('.btn-edit');
     if (editBtn) editBtn.addEventListener('click', () => editEntry(entry.id));
