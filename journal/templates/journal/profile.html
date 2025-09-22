@@ -22,7 +22,7 @@
             {% endif %}
             <p>{{ profile.bio }}</p>
             {% if user.is_authenticated and user == profile.user %}
-            <a href="{% url 'edit_profile' %}">Update your profile picture and bio</a>
+            <a href="{% url 'edit_profile' %}" class="btn btn-update">Update profile and bio</a>
             {% endif %}
         </div>  
     </header>

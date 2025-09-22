@@ -274,6 +274,13 @@
 
 .profile-details {
   text-align: center;
+  font-weight: var(--fw-regular);
+}
+
+.btn-update {
+  text-decoration: none;
+  color: var(--clr-neutral-900);
+  background-color: var(--clr-primary-200);
 }
 
 @media (min-width: 50em) {
