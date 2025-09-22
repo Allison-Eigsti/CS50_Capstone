@@ -189,7 +189,7 @@ document.addEventListener('click', e => {
             if (entryView) {
                 let moodHTML = '';
                 if (entry.mood_tags && entry.mood_tags.length > 0) {
-                    moodHTML = `<p class='entry-moods'>Moods: ${entry.mood_tags.map(m => m.name).join(', ')}</p>`;
+                    moodHTML = `<p class='entry-moods'>Moods: ${entry.mood_tags.map(m => `<span class='mood-badge' style='background-color: ${m.color}'>${m.name}</span>`).join(' ')}</p>`;
                 }
 
                 entryView.innerHTML = 

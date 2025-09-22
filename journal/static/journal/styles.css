@@ -5,6 +5,7 @@
     --clr-primary-300: rgba(170, 196, 194, 0.525);
     --clr-primary-400: rgb(170, 212, 208);
 
+
   
     --clr-accent-300: rgb(204, 220, 116);
     --clr-accent-400: rgb(181, 196, 92);
@@ -242,6 +243,13 @@
   border: 1px solid var(--clr-neutral-900);
   max-width: 100%;
   height: 100px;
+}
+
+.mood-badge {
+  display: inline-block;
+  padding-inline: .5em;
+  border-radius: 1em;
+  border: 1px solid var(--clr-neutral-900)
 }
 
 /* Profile */

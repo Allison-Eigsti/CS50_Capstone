@@ -6,6 +6,7 @@ from django.contrib.auth.models import User
 # Create your models here.
 class MoodTag(models.Model):
     name = models.CharField(max_length=30, unique=True)
+    color = models.CharField(max_length=7, default='#ffcc80')
 
     def __str__(self):
         return self.name
@@ -34,7 +35,7 @@ class Entry(models.Model):
             "created_at": self.created_at.strftime("%b %d %Y, %I:%M %p"),
             "updated_at": self.updated_at.strftime("%b %d %Y, %I:%M %p"),
             "is_owner": (user == self.user) if user and user.is_authenticated else False,
-            "mood_tags": [{"id": m.id, "name": m.name} for m in self.mood_tags.all()]
+            "mood_tags": [{"id": m.id, "name": m.name, "color": m.color} for m in self.mood_tags.all()]
         }
     
 
