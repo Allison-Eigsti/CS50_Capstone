@@ -64,7 +64,7 @@ function load_entries(container, feedType, page = 1) {
             const element = document.createElement('section');
             element.className = 'entry-container';
             element.dataset.id = entry.id;
-            const authorInfo = feedType === 'community' ? `<a href="/journal/profile/${entry.user_id}">Author: ${entry.user}</a>
+            const authorInfo = feedType === 'community' ? `<a class="username-link" href="/journal/profile/${entry.user_id}">${entry.user}</a>
             ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
                                 <button class='btn btn-delete'>Delete</button>` : ''}` : '';
 
