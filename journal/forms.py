@@ -7,9 +7,10 @@ class NewEntry(forms.ModelForm):
         label = '',
         widget=forms.Textarea(attrs={
             'class': 'entry-textarea',
-            'placeholder': 'Begin writing here...'
+            'placeholder': 'Begin writing here...',
+            'rows': 6
         })
     )
     class Meta:
         model = Entry
-        fields = ['title', 'body','public', 'pinned']
+        fields = ['title', 'public', 'pinned', 'body']

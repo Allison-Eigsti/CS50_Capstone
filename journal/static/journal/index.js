@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Profile Page Carousel
     const track = document.querySelector('.carousel-track');
-    const slides = Array.from(track.children);
+    const slides = document.querySelectorAll('.carousel-item');
 
     const nextBtn = document.querySelector('.carousel-button--right');
     const prevBtn = document.querySelector('.carousel-button--left');
@@ -62,6 +62,45 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (nextBtn) nextBtn.addEventListener('click', () => showSlide(index + 1));
         if (prevBtn) prevBtn.addEventListener('click', () => showSlide(index - 1));
+    }
+
+    // Mood Tag Drag and Drop Functionality for New Entries
+    const available = document.getElementById('available-moods');
+    const selected = document.getElementById('selected-moods');
+    const hidden = document.getElementById('id_mood_tags');
+
+    if (!available || !selected || !hidden) return;
+    
+    let draggedItemId = null;
+
+    available.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('mood-item')) {
+            console.log('Dragging:', e.target.dataset.id);
+            draggedItemId = e.target.dataset.id;
+            e.dataTransfer.effectAllowed = 'move';
+        }
+    });
+
+    selected.addEventListener('dragover', e => {
+        e.preventDefault();
+    });
+
+    selected.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!draggedItemId) return;
+    
+        if (!Array.from(selected.children).some(li => li.dataset.id === draggedItemId)) {
+            const item = available.querySelector(`.mood-item[data-id='${draggedItemId}']`);
+            if (item) {
+                selected.appendChild(item.cloneNode(true));
+                updateHiddenInput();
+            }
+        }
+        draggedItemId = null;
+    });
+
+    function updateHiddenInput() {
+        hidden.value = Array.from(selected.children).map(li => li.dataset.id).join(',');
     }
 });
 
@@ -148,9 +187,15 @@ document.addEventListener('click', e => {
             const entry = data.entry;
 
             if (entryView) {
+                let moodHTML = '';
+                if (entry.mood_tags && entry.mood_tags.length > 0) {
+                    moodHTML = `<p class='entry-moods'>Moods: ${entry.mood_tags.map(m => m.name).join(', ')}</p>`;
+                }
+
                 entryView.innerHTML = 
                 `<h1>${entry.title}</h1>
                 <p class='entry-body'>${entry.body}</p>
+                ${moodHTML}
                 <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>
                 ${entry.is_owner ? `<button class='btn btn-edit'>Edit</button>
                     <button class='btn btn-delete'>Delete</button>` : ''}

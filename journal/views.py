@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .models import Entry, Profile, Follow
+from .models import Entry, Profile, Follow, MoodTag
 from django.http import JsonResponse
 from .forms import NewEntry
 import json
@@ -16,6 +16,7 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
     instance.profile.save()
 
 def new_entry(request):
+    moods = MoodTag.objects.all()
     if request.method == 'POST':
         form = NewEntry(request.POST)
 
@@ -23,13 +24,21 @@ def new_entry(request):
             entry = form.save(commit=False)
             entry.user = request.user
             entry.save()
+
+            moods_ids = request.POST.get('mood_tags', '')
+            if moods_ids:
+                ids_list = [int(id_) for id_ in moods_ids.split(',') if id_]
+                entry.mood_tags.set(MoodTag.objects.filter(id__in=ids_list))
+            form.save_m2m()
             return redirect('index')
         else:
             return render(request, 'journal/new.html', {
-                'form': form
+                'form': form,
+                'moods': moods
             })
     return render(request, 'journal/new.html', {
-        'form' : NewEntry()
+        'form' : NewEntry(),
+        'moods': moods
     })
 
 
