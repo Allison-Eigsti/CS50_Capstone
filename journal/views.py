@@ -8,6 +8,8 @@ from django.core.paginator import Paginator
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
+from django.db.models import Q
+from django.utils.dateparse import parse_date
 
 @receiver(post_save, sender=User)
 def create_or_update_user_profile(sender, instance, created, **kwargs):
@@ -198,4 +200,22 @@ def edit_profile(request):
 
     return render(request, 'journal/edit_profile.html', {
         "form": form
+    })
+
+def search(request):
+    query = request.GET.get('q','').strip()
+    entries = Entry.objects.all()
+
+    if query:
+        filters = Q(title__icontains=query) | Q(body__icontains=query) | Q(mood_tags__name__icontains=query)
+
+        parsed_date = parse_date(query)
+        if parsed_date:
+            filters |= Q(created_at__date=parsed_date) | Q(updated_at__date=parsed_date)
+
+        entries = entries.filter(filters).distinct()
+
+    return render(request, "journal/search_results.html", {
+        "entries": entries,
+        "query": query
     })

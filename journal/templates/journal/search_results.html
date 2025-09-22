@@ -1,0 +1,36 @@
+{% extends 'journal/layout.html' %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block body %}
+
+{% if not user.is_authenticated %}
+<div>
+    <p>You are not logged in.</p>
+    <a href="{% url 'login' %}">Log In</a>
+</div>
+{% endif %}
+
+<div class="all-view">
+<h1>Search Results for {{ query }}</h1>
+
+<div class="container results-wrapper">
+    {% for entry in entries %}
+    <div class="entry-container" data-id="{{ entry.id }}">
+        <h3>{{ entry.title }}</h3>
+        <p>{{ entry.body|truncatewords:30 }}</p>
+        <p>Published on {{ entry.created_at}}</p>
+        <p>
+            {% for mood in entry.mood_tags.all %}
+            <span class="mood-badge">{{ mood.name }}</span>
+            {% endfor %}
+        </p>
+    </div>
+    {% endfor %}
+</div>
+</div>
+
+
+<div class="entry-view container" style="display:none"></div>
+
+{% endblock %}

@@ -1,4 +1,5 @@
 {% load static %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +18,11 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'index' %}">My Library</a></li>
 
-                    <div class="searchbar">Search...</div>
+                    <form method="get" action="{% url 'search' %}">
+                        <input type="text" name="q" placeholder="Search entries by title, date, or mood..." value="{{ request.GET.q }}">
+                        <button type="submit">Search</button>
+                    </form>
+
                     <li><a href="{% url 'new' %}">New Entry</a></li>
                     <li><a href="{% url 'profile' user.id %}">{{ user.username }}</a></li>
                 {% endif %}
