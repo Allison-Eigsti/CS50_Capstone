@@ -82,10 +82,6 @@
   h3 {
     font-weight: var(--fw-semi-bold);
     font-size: var(--fs-h3);
-    /* border: 2px solid var(--clr-primary-300);
-    border-radius: 1em;
-    display: inline-block;
-    padding-inline: .75em; */
   }
 
   /* Utility Classes */
@@ -110,8 +106,6 @@
   .nav-list{
     position: sticky;
     top: 0;
-    /* left: 0;
-    width: 100%; */
     display: flex;
     justify-content: flex-end;
     gap: 2em;
@@ -135,13 +129,29 @@
 
   .searchbar {
     background-color: var(--clr-neutral-100);
-    border: 2px solid var(--clr-neutral-900);
     border-radius: 1em;
     flex: 1 1 30%;
-    max-width: 30%;
+    max-width: 35%;
     min-width: 100px;
     margin-right: auto;
+    display: flex;
+    justify-content: flex-start;
+    border: 2px solid var(--clr-neutral-900);
+    padding-inline: 1em;
   }
+
+  .search-input {
+    border: none;
+    width: 500px;
+    font-weight: var(--fw-regular);
+    font-size: var(--fs-200);
+  }
+
+  .search-btn {
+    border: none;
+    background: var(--clr-neutral-100);
+  }
+
   
   .nav-list li a{
     color: var(--clr-neutral-900);
@@ -200,7 +210,7 @@
 }
 
 .entry-textarea:hover{
-  border-color: var(--clr-neutral-900);
+  border-color: white;
 }
 
 .edit-form .title {

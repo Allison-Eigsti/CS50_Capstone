@@ -18,9 +18,9 @@
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'index' %}">My Library</a></li>
 
-                    <form method="get" action="{% url 'search' %}">
-                        <input type="text" name="q" placeholder="Search entries by title, date, or mood..." value="{{ request.GET.q }}">
-                        <button type="submit">Search</button>
+                    <form class="searchbar" method="get" action="{% url 'search' %}">
+                        <input class="search-input" type="text" name="q" placeholder="Search by title, date, or mood..." value="{{ request.GET.q }}">
+                        <button class="search-btn username-link" type="submit">Search</button>
                     </form>
 
                     <li><a href="{% url 'new' %}">New Entry</a></li>
