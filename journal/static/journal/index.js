@@ -69,8 +69,8 @@ function load_entries(container, feedType, page = 1) {
                                 <button class='btn btn-delete'>Delete</button>` : ''}` : '';
 
             element.innerHTML = 
-            `<h3>${entry.title}</h3>
-            <div>${authorInfo}</div>
+            `<header class="preview-header"><h3>${entry.title}</h3>
+            <div class="author-info">${authorInfo}</div></header>
             <p class="body-preview">${entry.body.slice(0, 200)}${entry.body.length > 200 ? '...' : ''}</p>
             <p>${entry.updated_at > entry.created_at ? `Last edited: ${entry.updated_at}` : `Published: ${entry.created_at}`}</p>`;
 

@@ -1,8 +1,10 @@
 @import url("./reset.css");
 
 :root{
-    --clr-primary-200: rgba(170, 212, 208, 0.143);
-    --clr-primary-300: rgb(170, 212, 208);
+    --clr-primary-200: rgba(170, 212, 208, 0.098);
+    --clr-primary-300: rgba(170, 196, 194, 0.525);
+    --clr-primary-400: rgb(170, 212, 208);
+
   
     --clr-accent-300: rgb(204, 220, 116);
     --clr-accent-400: rgb(181, 196, 92);
@@ -162,11 +164,24 @@
   cursor: pointer;
 }
 
+@media (min-width: 50em) {
+  .preview-header {
+    display: flex;
+}
 
+  .author-info {
+    display: flex;
+    gap: 1em;
+  }
+  .preview-header h3 {
+    margin-right: auto;
+  }
+}
 
 .body-preview {
   color: rgba(25, 11, 4, 0.637);
 }
+
 
 /* Forms */
 .entry-textarea{
@@ -235,7 +250,15 @@
 
 .btn {
     cursor: pointer;
+    padding: .1em .75em;
+    border-radius: 1em;
+    border: 1px solid var(--clr-neutral-900);
+    transition: background-color 0.2s ease;
   }
+
+.btn:hover {
+  background-color: var(--clr-primary-300);
+}
 
 .btn-logout {
     background-color: var(--clr-neutral-100);
@@ -249,10 +272,17 @@
 .username-link {
   cursor: pointer;
   color: var(--clr-neutral-700);
-  transition: background-color 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .username-link:hover {
   color: var(--clr-neutral-800);
-  background-color: var(--clr-neutral-400);
+}
+
+/* Pagination */
+
+.pagination-wrapper {
+  text-align: center;
+  padding-block: 1em;
+  font-weight: var(--fw-semi-bold);
 }
