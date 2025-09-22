@@ -6,6 +6,7 @@ urlpatterns = [
     path("new/", views.new_entry, name="new"),
     path("community/", views.community, name="community"),
     path("profile/<int:user_id>", views.profile, name="profile"),
+    path("profile/edit/", views.edit_profile, name="edit_profile"),
 
     # API Paths
     path("entries/", views.list_entries, name="list_entries"),

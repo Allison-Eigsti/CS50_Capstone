@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Entry, Profile, Follow, MoodTag
 from django.http import JsonResponse
-from .forms import NewEntry
+from .forms import NewEntry, UpdateProfile
 import json
 from django.views.decorators.csrf import csrf_exempt
 from django.core.paginator import Paginator
@@ -14,33 +14,6 @@ def create_or_update_user_profile(sender, instance, created, **kwargs):
     if created:
         Profile.objects.create(user=instance)
     instance.profile.save()
-
-def new_entry(request):
-    moods = MoodTag.objects.all()
-    if request.method == 'POST':
-        form = NewEntry(request.POST)
-
-        if form.is_valid():
-            entry = form.save(commit=False)
-            entry.user = request.user
-            entry.save()
-
-            moods_ids = request.POST.get('mood_tags', '')
-            if moods_ids:
-                ids_list = [int(id_) for id_ in moods_ids.split(',') if id_]
-                entry.mood_tags.set(MoodTag.objects.filter(id__in=ids_list))
-            form.save_m2m()
-            return redirect('index')
-        else:
-            return render(request, 'journal/new.html', {
-                'form': form,
-                'moods': moods
-            })
-    return render(request, 'journal/new.html', {
-        'form' : NewEntry(),
-        'moods': moods
-    })
-
 
 def index(request):
     return render(request, 'journal/index.html')
@@ -81,9 +54,34 @@ def load_entry(request, entry_id):
     
     return JsonResponse({"entry": entry.serialize(user=request.user)})
 
-
 def community(request):
     return render(request, "journal/community.html")
+
+def new_entry(request):
+    moods = MoodTag.objects.all()
+    if request.method == 'POST':
+        form = NewEntry(request.POST)
+
+        if form.is_valid():
+            entry = form.save(commit=False)
+            entry.user = request.user
+            entry.save()
+
+            moods_ids = request.POST.get('mood_tags', '')
+            if moods_ids:
+                ids_list = [int(id_) for id_ in moods_ids.split(',') if id_]
+                entry.mood_tags.set(MoodTag.objects.filter(id__in=ids_list))
+            form.save_m2m()
+            return redirect('index')
+        else:
+            return render(request, 'journal/new.html', {
+                'form': form,
+                'moods': moods
+            })
+    return render(request, 'journal/new.html', {
+        'form' : NewEntry(),
+        'moods': moods
+    })
 
 @csrf_exempt
 def edit(request, entry_id):
@@ -185,4 +183,19 @@ def toggle_follow(request, user_id):
         "success": True,
         "is_following": is_following,
         "followers_count": followers_count
+    })
+
+def edit_profile(request):
+    profile = request.user.profile
+
+    if request.method == 'POST':
+        form = UpdateProfile(request.POST, request.FILES, instance=profile)
+        if form.is_valid:
+            form.save()
+            return redirect('profile', user_id=request.user.id)
+    else: 
+        form = UpdateProfile(instance=profile)
+
+    return render(request, 'journal/edit_profile.html', {
+        "form": form
     })

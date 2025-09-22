@@ -21,6 +21,9 @@
             <button class="btn btn-follow" id="follow-btn" data-user-id="{{ profile_user.id }}">Follow</button>
             {% endif %}
             <p>{{ profile.bio }}</p>
+            {% if user.is_authenticated and user == profile.user %}
+            <a href="{% url 'edit_profile' %}">Update your profile picture and bio</a>
+            {% endif %}
         </div>  
     </header>
 

@@ -1,5 +1,5 @@
 from django import forms
-from .models import Entry
+from .models import Entry, Profile
 
 class NewEntry(forms.ModelForm):
     body = forms.CharField(
@@ -14,3 +14,15 @@ class NewEntry(forms.ModelForm):
     class Meta:
         model = Entry
         fields = ['title', 'public', 'pinned', 'body']
+
+
+class UpdateProfile(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ['image', 'bio']
+        widgets = {
+            'bio': forms.Textarea(attrs={
+                'rows': 5,
+                'placeholder': 'Share a little about yourself...'
+            })
+        }
