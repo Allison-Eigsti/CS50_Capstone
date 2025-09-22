@@ -8,6 +8,27 @@ document.addEventListener('DOMContentLoaded', function() {
     const communityFeed = document.querySelector('#community-feed');
     if (communityFeed) load_entries(communityFeed, 'community');
 
+    // Small screen size primary nav drop-down menu
+    const navToggle = document.querySelector('.mobile-nav-toggle');
+    const primaryNav = document.querySelector('.primary-navigation');
+    const primaryHeader = document.querySelector('.primary-header');
+
+    navToggle.addEventListener('click', () => {
+        const isVisible = primaryNav.hasAttribute('data-visible');
+
+        if (isVisible) {
+            primaryNav.removeAttribute('data-visible');
+            primaryHeader.removeAttribute('data-overlay');
+            navToggle.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', 'false');
+        } else {
+            primaryNav.setAttribute('data-visible', '');
+            primaryHeader.setAttribute('data-overlay', '');
+            navToggle.classList.add('open');
+            navToggle.setAttribute('aria-expanded', 'true');
+        }
+    });
+
     // Ensure back buttons work throughout app
     const entryView = document.querySelector('.entry-view');
     if (entryView) {

@@ -12,16 +12,24 @@
     <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <header>
-        <nav class="primary-navigation">
+    <header class="primary-header">
+        <button class="mobile-nav-toggle" aria-controls="primary-navigation" aria-expanded="false">
+            <img class="open-icon" src="{% static 'journal/images/open-nav.png' %}" aria-hidden="true" alt="">
+            <img class="close-icon" src="{% static 'journal/images/close-nav.png' %}" aria-hidden="true" alt="">
+            <span class="visually-hidden">Menu</span> 
+        </button>
+
+        <nav class="primary-navigation" id="primary-navigation">
             <ul aria-label="Primary" role="list" class="nav-list">
                 {% if user.is_authenticated %}
                     <li><a href="{% url 'index' %}">My Library</a></li>
 
+                <li>
                     <form class="searchbar" method="get" action="{% url 'search' %}">
                         <input class="search-input" type="text" name="q" placeholder="Search by title, date, or mood..." value="{{ request.GET.q }}">
                         <button class="search-btn username-link" type="submit">Search</button>
                     </form>
+                </li> 
 
                     <li><a href="{% url 'new' %}">New Entry</a></li>
                     <li><a href="{% url 'profile' user.id %}">{{ user.username }}</a></li>
