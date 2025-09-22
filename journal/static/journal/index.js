@@ -44,6 +44,25 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
+
+    // Profile Page Carousel
+    const track = document.querySelector('.carousel-track');
+    const slides = Array.from(track.children);
+
+    const nextBtn = document.querySelector('.carousel-button--right');
+    const prevBtn = document.querySelector('.carousel-button--left');
+
+    if (track && slides.length > 0) {
+        let index = 0;
+
+        function showSlide(n) {
+            index = (n + slides.length) % slides.length;
+            track.style.transform = `translateX(-${index * 100}%)`;
+        }
+
+        if (nextBtn) nextBtn.addEventListener('click', () => showSlide(index + 1));
+        if (prevBtn) prevBtn.addEventListener('click', () => showSlide(index - 1));
+    }
 });
 
 // Displays list of entries on personal and community feeds

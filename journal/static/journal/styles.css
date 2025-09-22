@@ -246,6 +246,56 @@
   }
 }
 
+/* Carousel */
+
+.carousel {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  margin: auto;
+}
+
+.carousel-track {
+  display: flex;
+  transition: transform 0.4s ease-in-out;
+}
+
+.carousel-container {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.carousel-item {
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: 1em;
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  row-gap: 1em;
+  background-color: var(--clr-primary-200);
+}
+
+.carousel-body {
+  padding-inline: 5em;
+}
+
+.carousel-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+}
+
+.carousel-button--left {
+  left: 30px;
+}
+
+.carousel-button--right {
+  right: 30px;
+}
+
   /* Buttons */
 
 .btn {
@@ -286,3 +336,4 @@
   padding-block: 1em;
   font-weight: var(--fw-semi-bold);
 }
+

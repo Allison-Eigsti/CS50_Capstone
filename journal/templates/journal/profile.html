@@ -25,13 +25,19 @@
 
     <article class="pinned-entries">
         {% if pinned_entries %}
-            {% for entry in pinned_entries %}
-            <div class="pinned-entry" data-id="{{ entry.id }}">
-                <h3>{{ entry.title }}</h3>
-                <p>{{ entry.body|truncatechars:200 }}</p>
-                <p>{{ entry.updated_at|date:"M d Y, h:i A" }}</p>
-            </div>
-            {% endfor %}
+        <div class="carousel container">
+                <ul class="carousel-track">
+                    {% for entry in pinned_entries %}
+                    <li class="carousel-item" data-id="{{ entry.id }}">
+                        <h3>{{ entry.title }}</h3>
+                        <p class="carousel-body">{{ entry.body|truncatechars:200 }}</p>
+                        <p>{{ entry.updated_at|date:"M d Y, h:i A" }}</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            <button class="carousel-button carousel-button--left btn">Prev</button>
+            <button class="carousel-button carousel-button--right btn">Next</button>
+        </div>
         {% else %}
         <p>No pinned entries.</p>
        {% endif %}
