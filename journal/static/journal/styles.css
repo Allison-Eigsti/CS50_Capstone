@@ -123,8 +123,15 @@
   display: none;
 }
 
+.mobile-nav-toggle:not(.open) .open-icon {
+  width: 75px;
+  height: 75px;
+}
+
 .mobile-nav-toggle.open .close-icon {
   display: inline;
+  width: 75px;
+  height: 75px;
 }
 
 .mobile-nav-toggle:hover {
