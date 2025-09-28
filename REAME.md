@@ -133,6 +133,7 @@ Inside the media folder is an images folder, which contains all user-uploaded ph
 5. Install django and dependencies
     `pip install django`
     `pip install -r requirements.txt`
+    `python3 -m pip install Pillow`
 
 6. Apply migrations and create a superuser
     `python3 manage.py migrate`
