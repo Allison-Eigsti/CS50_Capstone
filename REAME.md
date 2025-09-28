@@ -117,7 +117,7 @@ Inside the media folder is an images folder, which contains all user-uploaded ph
 
 2. Clone the repository using GIT
 
-    `git clone `
+    `git clone https://github.com/Allison-Eigsti/CS50_Capstone.git`
 
 3. Navigate into the project folder
 
@@ -142,7 +142,22 @@ Inside the media folder is an images folder, which contains all user-uploaded ph
     `python3 manage.py runserver`
 
 If your Django server is set up correctly, you should see the app running in your browser by visiting: 
-[http://127.0.0.1:8000]
+[http://127.0.0.1:8000/login]
+
+Note: Make sure to add the "/login" or you will not be able to begin navigating the application.
+
+## What You Can Do
+1. Register to make an account and log in
+2. Create new journal entries and drag-and-drop the mood tags according to your mood for each entry
+    - You can also mark entries as "Public", to share in the community feed, and/or as "Pinned", to save to your profile
+3. View your past entries in "My Library"
+4. Use the search bar to search your past entries by mood, date (YYYY-MM-DD), or title
+5. Click on entries to view the full version
+6. Edit your entries
+7. Navigate to the community feed to view public entries
+8. Visit other users profiles, follow them, and browse their pinned entries
+9. Edit your profile picture and short bio
+
 
 
 ### Author 
