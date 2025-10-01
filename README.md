@@ -61,7 +61,13 @@ project5
 │  ├─ models.py
 │  ├─ tests.py
 │  ├─ urls.py
-│  ├─ views.py
+│  └─ views.py
+├─ project5
+│  ├─ __init__.py
+│  ├─ asgi.py
+│  ├─ settings.py
+│  ├─ urls.py
+│  └─ wsgi.py
 ├─ media
 │  └─ images
 ├─ db.sqlite3
